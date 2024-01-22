@@ -4,6 +4,22 @@
 
 The `delivery_date` feature adds a new column to the `orders` table in our Azure SQL Database. This column stores the expected delivery date for each order, providing customers with an estimated timeline for their orders.
 
+## Prerequisites
+### Ubuntu 22.04
+If you are using Ubuntu version 22.04, before implementing this feature, ensure that you have installed the correct ODBC Driver for SQL Server on your system. As it is not included in the apt package manager yet, you need to install it manually using the following commands:
+>
+> ### Install ODBC Driver 18 for SQL Server for Ubuntu 22.04
+> ```bash
+> curl -sS https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | tee /etc/apt/trusted.gpg.d/mssql.gpg > /dev/null
+> 
+> curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list > /etc/apt/sources.list.d/mssql-release.list
+> 
+> sudo apt-get update
+> 
+> ACCEPT_EULA=Y sudo apt-get install -y msodbcsql18
+> ```
+These commands will add Microsoft's official package repository, update your package list, and install the ODBC Driver.
+
 ## For Developers
 
 ### Database Changes
@@ -72,7 +88,71 @@ In your order history, you will see a new column titled "Delivery Date". This co
 
 
 
-## Reverting the Feature
+## Including the Feature
+
+This feature was previously removed due to changes in project requirements. If you want to reintroduce this feature, you can merge the branch that contains these changes back into your main branch. The branch name is `feature/add-delivery-date`.
+
+Here are the steps to bring back the feature into the application:
+
+```bash
+# Navigate to your project directory
+cd your-project-directory
+
+# Switch to the branch that contains the delivery_date feature
+git checkout feature/add-delivery-date
+
+# Merge this branch into your main branch
+git checkout main
+git merge feature/add-delivery-date
+
+# Push the changes to your remote repository
+git push origin main
+```
+
+## Removing the Feature
+
+If you need to remove this feature from your application, you have two options: using `git revert` or `git reset --hard`.
+
+### Using git revert
+
+This method creates a new commit that undoes the changes made in a specific commit, preserving the history of your project.
+
+```bash
+# Navigate to your project directory
+cd your-project-directory
+
+# Create a new branch and switch to it
+git checkout -b revert/add-delivery-date
+
+# Revert the commit that introduced the delivery_date feature
+# Replace 'commit_hash' with the hash of the commit that needs to be reverted
+git revert commit_hash
+
+# Push this new branch to your remote repository
+git push origin revert/dd-delivery-date
+
+# Merge this branch into your main branch
+git checkout main
+git merge revert/add-delivery-datee
+
+# Push the changes to your remote repository
+git push origin main
+```
+
+### Using git reset --hard
 
 
-This feature was later reverted due to changes in project requirements. To reintroduce this feature, you can revert the commit that undid these changes. The commit hash for the revert commit is b12e5580395f4020c1219f72e6ea48953391440d from the main branch. 
+This method discards all commits after the commit you're resetting to, returning your project to the exact state it was in at that commit. Be careful when using this command as it cannot be undone.
+
+
+```bash
+# Navigate to your project directory
+cd your-project-directory
+
+# Reset your current HEAD to the specified commit
+# Replace 'commit_hash' with the hash of the commit you want to reset to
+git reset --hard commit_hash
+
+# Push the changes to your remote repository
+git push origin main --force
+```
