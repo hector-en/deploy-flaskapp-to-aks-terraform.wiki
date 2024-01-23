@@ -1,6 +1,6 @@
-# Dockerfile Creation for Flask Application
+# Dockerfile Creation and Build for Flask Application
 
-This documentation covers the creation of a Dockerfile for our application, encapsulating all necessary dependencies and configuration settings. This containerization process enables consistent application packaging and simplifies deployment.
+This documentation covers the creation and build of a Dockerfile for our application, encapsulating all necessary dependencies and configuration settings. This containerization process enables consistent application packaging and simplifies deployment.
 
 ## Prerequisites
 
@@ -61,6 +61,15 @@ The `CMD` instruction is used to specify the command that should be executed whe
 # Run app.py when the container launches
 CMD ["python", "app.py"]
 ```
+## Building the Docker Image
+
+To build the Docker image, use the following command:
+```Dockerfile
+# Build the Docker image
+docker build -t my-flask-webapp:1.0 .
+```
+
+This will build a Docker image using the Dockerfile in the current directory and tag it as my-flask-webapp:1.0.
 
 ## Including the Feature
 
