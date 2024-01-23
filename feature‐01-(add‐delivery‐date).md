@@ -121,20 +121,24 @@ This method creates a new commit that undoes the changes made in a specific comm
 cd your-project-directory
 
 # Create a new branch and switch to it
-git checkout -b revert/add-delivery-date
+git checkout -b revert-feature-01-to-commit-hash
 
 # Revert the commit that introduced the delivery_date feature
+# all commits after commit-hash up to and including the latest commit (HEAD)
 # Replace 'commit_hash' with the hash of the commit that needs to be reverted
-git revert commit_hash
+git revert --no-commit commit_hash..HEAD
+
+# Commit the changes
+git commit -m "Reverted to state of commit commit-hash"
 
 # Push this new branch to your remote repository
-git push origin revert/dd-delivery-date
+git push origin revert-feature-01-to-commit-hash
 
-# Merge this branch into your main branch
+# (Optinal) Merge this branch into your main branch, if you want the changes to be reflected in main.
 git checkout main
-git merge revert/add-delivery-datee
+git merge revert-feature-01-to-commit-hash
 
-# Push the changes to your remote repository
+# (Optional) Push the changes to your remote repository
 git push origin main
 ```
 
