@@ -104,9 +104,9 @@ Once you're logged in, you can push your tagged image to Docker Hub using the `d
 # push your tagged image to Docker Hub 
 docker push edunseng/my-flask-webapp:1.0
 ```
-## Including the Feature
+# Including the Feature
 
-To include this feature, merge the branch containing these changes into your main branch. The branch name is `devops-01`.
+To include this Docker build, merge the branch containing these changes into your main branch. The branch name is `devops-01`.
 
 ```bash
 # Navigate to your project directory
@@ -123,9 +123,9 @@ git merge devops-01
 git push origin main
 ```
 
-## Removing the Feature
+# Removing the Feature
 
-If you need to remove this feature from your application, you have two options: using `git revert` or `git reset --hard`.
+If you need to remove this Docker build from your application, you have two options: using `git revert` or `git reset --hard`.
 
 ```bash
 # Using git revert
