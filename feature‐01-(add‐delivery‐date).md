@@ -4,20 +4,33 @@
 The `delivery_date` feature adds a new column to the `orders` table in our Azure SQL Database. This column stores the expected delivery date for each order, providing customers with an estimated timeline for their orders.
 
 ## Prerequisites
-### Ubuntu 22.04
-If you are using Ubuntu version 22.04, before implementing this feature, ensure that you have installed the correct ODBC Driver for SQL Server on your system. As it is not included in the apt package manager yet, you need to install it manually using the following commands:
+### ODBC Driver 18 for SQL Server (Ubuntu)
+If you are using Ubuntu, before implementing this feature, ensure that you have installed the correct ODBC Driver for SQL Server on your system. As it is not included in the apt package manager of Version 22.04 yet, you may need to install it manually for Ubuntu 22.04 using the commands below:
 >
+> ### Install ODBC Driver 18 for SQL Server for Ubuntu 18.04, 20.04
+> ```bash
+> apt-get update && apt-get install -y \
+>   unixodbc unixodbc-dev odbcinst odbcinst1debian2 libpq-dev gcc && \
+>   apt-get install -y gnupg && \
+>   apt-get install -y wget && \
+>   wget -qO- https://packages.microsoft.com/keys/microsoft.asc | apt-key add - && \
+>   wget -qO- https://packages.microsoft.com/config/debian/10/prod.list > /etc/apt/sources.list.d/mssql-release.list && \
+>   apt-get update && \
+>   ACCEPT_EULA=Y apt-get install -y msodbcsql18 && \
+>   apt-get purge -y --auto-remove wget && \
+>   apt-get clean; \
+> ```
 > ### Install ODBC Driver 18 for SQL Server for Ubuntu 22.04
 > ```bash
-> curl -sS https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | tee /etc/apt/trusted.gpg.d/mssql.gpg > /dev/null
-> 
-> curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list > /etc/apt/sources.list.d/mssql-release.list
-> 
-> sudo apt-get update
-> 
-> ACCEPT_EULA=Y sudo apt-get install -y msodbcsql18
+> apt-get update && apt-get install -y \
+>   unixodbc unixodbc-dev odbcinst odbcinst1debian2 libpq-dev gcc && \
+>   curl -sS https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | tee /etc/apt/trusted.gpg.d/mssql.gpg > /dev/null && \
+>   curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list > /etc/apt/sources.list.d/mssql-release.list && \
+>   sudo apt-get update && \
+>   ACCEPT_EULA=Y sudo apt-get install -y msodbcsql18; \
 > ```
-These commands will add Microsoft's official package repository, update your package list, and install the ODBC Driver.
+
+These commands will add Microsoft's official package repository, update your package list, and install the ODBC Driver for Ubuntu (18.04/20.04/22.04).
 
 ## For Developers
 
