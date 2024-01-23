@@ -1,4 +1,8 @@
-# Dockerfile Creation and Build for Flask Application
+# Image Information (my-flask-webapp 1.0)
+The image name is `my-flask-webapp`, and it has been tagged as `1.0`. The image was pushed to Docker Hub under the username `edunseng`, making the full Docker Hub repository name `edunseng/my-flask-webapp:1.0`.
+
+This image contains a Flask application, and it exposes `port 5000` for interaction. To run a container from this image, use the command `docker run -p 5000:5000 edunseng/my-flask-webapp:1.0`, then navigate to `http://127.0.0.1:5000` in your web browser.
+# Dockerfile Creation and Build
 
 This documentation covers the creation and build of a Dockerfile for our application, encapsulating all necessary dependencies and configuration settings. This containerization process enables consistent application packaging and simplifies deployment.
 
@@ -83,6 +87,23 @@ docker run -p 5000:5000 my-flask-webapp:1.0
 
 3. Confirm the application works as expected by testing its functionality within the containerized environment.
 
+## Tagging and Pushing the Docker Image to Docker Hub
+First, you need to tag your Docker image. Use the docker tag command followed by the name of your image, your Docker Hub username, the image name, and the tag (usually the version). The format should be as follows:
+```Dockerfile
+# Tag Docker image format: 
+# docker tag <name of the image> <docker-hub-username>/<image-name>:<tag>
+docker tag my-flask-webapp:1.0 edunseng/my-flask-webapp:1.0
+```
+Before you can push an image to Docker Hub, you need to log in to your Docker Hub account. If you haven't already done so, use the docker login command and enter your Docker Hub credentials when prompted:
+```Dockerfile
+# log in to your Docker Hub account.
+docker login
+```
+Once you're logged in, you can push your tagged image to Docker Hub using the `docker push` command. Make sure to replace `<docker-hub-username>, <image-name>`, and `<tag>` with your own information:
+```Dockerfile
+# push your tagged image to Docker Hub 
+docker push edunseng/my-flask-webapp:1.0
+```
 ## Including the Feature
 
 To include this feature, merge the branch containing these changes into your main branch. The branch name is `devops-01`.
