@@ -71,6 +71,18 @@ docker build -t my-flask-webapp:1.0 .
 
 This will build a Docker image using the Dockerfile in the current directory and tag it as my-flask-webapp:1.0.
 
+## Running the Docker Container Locally
+
+To run the Docker container locally and ensure the application functions correctly within the containerized environment, follow these steps:
+1. Run the container locally:
+```Dockerfile
+# Execute the following command to initiate the Docker container:
+docker run -p 5000:5000 my-flask-webapp:1.0
+```
+2. Open a web browser and navigate to `http://127.0.0.1:5000`. This will allow you to interact with the application within the Docker container.
+
+3. Confirm the application works as expected by testing its functionality within the containerized environment.
+
 ## Including the Feature
 
 To include this feature, merge the branch containing these changes into your main branch. The branch name is `devops-01`.
