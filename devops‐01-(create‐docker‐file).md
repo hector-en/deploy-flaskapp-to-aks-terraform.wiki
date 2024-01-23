@@ -64,18 +64,18 @@ CMD ["python", "app.py"]
 
 ## Including the Feature
 
-To include this feature, merge the branch containing these changes into your main branch. The branch name is `devop-01`.
+To include this feature, merge the branch containing these changes into your main branch. The branch name is `devops-01`.
 
 ```bash
 # Navigate to your project directory
 cd your-project-directory
 
 # Switch to the branch that contains the Dockerfile
-git checkout devop-01
+git checkout devops-01
 
 # Merge this branch into your main branch
 git checkout main
-git merge devop-01
+git merge devops-01
 
 # Push the changes to your remote repository
 git push origin main
@@ -91,20 +91,20 @@ If you need to remove this feature from your application, you have two options: 
 cd your-project-directory
 
 # Create a new branch and switch to it
-git checkout -b revert/devop-01
+git checkout -b revert-devops-01-to-commit-hash
 
 # Revert the commit that introduced the Dockerfile
 # Replace 'commit_hash' with the hash of the commit that needs to be reverted
-git revert commit_hash
+git revert --no-commit commit_hash..HEAD
 
 # Push this new branch to your remote repository
-git push origin revert/devop-01
+git push origin revert-devops-01-to-commit-hash
 
-# Merge this branch into your main branch
+# (Optional) Merge this branch into your main branch if you want to reflect the change in main
 git checkout main
-git merge revert/devop-01
+git merge revert-devops-01-to-commit-hash
 
-# Push the changes to your remote repository
+# (Optional) Push the changes to your remote repository
 git push origin main
 ```
 
