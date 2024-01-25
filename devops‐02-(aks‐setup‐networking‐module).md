@@ -1,80 +1,71 @@
-# DevOps-02: Initialize Terraform Project and Create Networking Module for AKS Cluster
+# DevOps-02: Define Input Variables for Networking Module in Terraform Project
 
-## Terraform Project Information (aks-terraform)
-
-The project name is `aks-terraform`. It contains two modules: `networking-module` and `aks-cluster-module`. The `networking-module` is responsible for provisioning all necessary Azure Networking Services required for the AKS cluster.
-
-## Terraform Project Creation and Build
-
-This documentation covers the creation and build of a Terraform project for our application, encapsulating all necessary dependencies and configuration settings. This process enables consistent application packaging and simplifies deployment.
+## Overview
+This documentation covers the successful completion of the task to define input variables for the `networking-module` in our Terraform project (Issue#6). The project structure was refined by splitting the configuration into two separate modules: `aks-cluster-module` and `networking-module`.
 
 ## Prerequisites
+Ensure you have Terraform installed on your system to build and run the Terraform configurations. Also, make sure you have the necessary permissions to create and modify files in your project directory.
 
-Ensure you have Terraform installed on your system to build and run the Terraform configurations.
+## Project Information
+The approach of splitting the configuration provides several benefits:
 
-## Terraform Instructions
+1. **Isolation**: Each module is responsible for a specific part of the infrastructure (AKS cluster and networking). This separation of concerns makes the configuration easier to understand and maintain.
+2. **Reusability**: Modules can be reused across different environments (dev, staging, production), making the configuration DRY (Don’t Repeat Yourself).
+3. **Flexibility**: Modules can be developed and versioned independently. This modularity allows for more flexible configuration and scaling.
 
-### Project Initialization
+The script first creates a `variables.tf` file in each module directory with the appropriate variables. Then, it creates a `main.tf` file that uses these variables to create a resource group. More resources can be added to `main.tf` as needed for the AKS cluster and networking setup.
 
-The Terraform project is initialized using the `terraform init` command in the root directory of the project.
-
-### Module Creation
-
-Two directories are created for the two modules: `networking-module` and `aks-cluster-module`.
-
-### Networking Module Definition
-
-The `networking-module` is defined in a `main.tf` file inside the `networking-module` directory. This file contains the necessary resources for setting up Azure Networking Services.
-
-### Applying the Configuration
-
-The configuration is applied using the `terraform apply` command, which creates the network resources in Azure.
-
-## Including the Feature
-
-To include this new functionality:
-
-1. Navigate to your project directory.
-2. Switch to the branch that contains these changes (`devops-02`).
-3. Merge this branch into your main branch.
-4. Push the changes to your remote repository.
+## Code Solution
+Here is the shell script code solution that was used to solve this task:
 
 ```bash
-cd your-project-directory
-git checkout devops-02
-git checkout main
-git merge devops-02
-git push origin main
-```
+# Create variables.tf in aks-cluster-module
+cat << EOF > aks-cluster-module/variables.tf
+variable "resource_group_name" {
+  description = "Represents the Resource Group where AKS cluster resources will be deployed."
+  type        = string
+  default     = "aks-cluster-rg"
+}
+EOF
+
+# Create main.tf in aks-cluster-module
+cat << EOF > aks-cluster-module/main.tf
+resource "azurerm_resource_group" "rg" {
+  name     = var.resource_group_name
+  location = var.location
+}
+EOF
+
+# Create variables.tf in networking-module
+cat << EOF > networking-module/variables.tf
+variable "resource_group_name" {
+  description = "Represents the Resource Group where networking resources will be deployed."
+  type        = string
+  default     = "networking-rg"
+}
+
+variable "location" {
+  description = "Specifies the Azure region where networking resources will be deployed."
+  type        = string
+  default     = "UK South"
+}
+
+variable "vnet_address_space" {
+  description = "Defines the address space for the Virtual Network in the main configuration."
+  type        = list(string)
+  default     = ["10.10.0.0/16"]
+}
+EOF
+
+# Create main.tf in networking-module
+cat << EOF > networking-module/main.tf
+resource "azurerm_resource_group" "rg" {
+  name     = var.resource_group_name
+  location = var.location
+}
+EOF
+## Including the New Functionality
+To include this new functionality, you need to run the shell script in your project directory. This will create the necessary `variables.tf` and `main.tf` files in both the `aks-cluster-module` and `networking-module` directories.
 
 ## Removing the Feature
-
-
-If you need to remove this feature in the future, you can use either `git revert` or `git reset --hard`. Here's how to do it:
-
-
-
-1. Navigate to your project directory.
-
-2. Revert the commit that introduced these changes.
-
-3. Push the changes to your remote repository.
-
-
-```bash
-# revert all devops-02 changes
-cd your-project-directory
-git revert --no-commit commit_hash..HEAD
-git push origin main
-```
-
-Or, if you want to reset your current HEAD to the specified commit:
-
-```bash
-# reset to pre devops-02 state
-cd your-project-directory
-git reset --hard commit_hash
-git push origin main --force
-```
-
-Replace commit_hash with the hash of the commit that needs to be reverted or reset to.
+If you need to remove this feature in the future, you can delete the created `variables.tf` and `main.tf` files from the `aks-cluster-module` and `networking-module` directories. Alternatively, you can use either `git revert` or `git reset --hard` to revert the commit that introduced these changes.
