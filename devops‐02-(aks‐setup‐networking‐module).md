@@ -69,6 +69,7 @@ resource "azurerm_resource_group" "rg" {
   location = var.location
 }
 EOF
+```
 ## Including the New Functionality
 To include this new functionality, you need to run the shell script in your project directory. This will create the necessary `variables.tf` and `main.tf` files in both the `aks-cluster-module` and `networking-module` directories.
 
