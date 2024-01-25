@@ -3,6 +3,11 @@
 ## Overview
 This documentation covers the successful completion of the task to define input variables for the `networking-module` in our Terraform project (Issue#6). The project structure was refined by splitting the configuration into two separate modules: `aks-cluster-module` and `networking-module`.
 
+### `aks-cluster-module`
+This module is responsible for setting up the Azure Kubernetes Service (AKS) cluster. It includes the creation of a resource group where AKS cluster resources will be deployed. The `variables.tf` file in this module defines the input variables, such as the name of the resource group. The `main.tf` file uses these variables to create the resource group. More resources related to the AKS cluster can be added to this file as needed.
+
+### `networking-module`
+The `networking-module` is designed to provision all necessary Azure Networking Services required for the AKS cluster. This includes creating a resource group for networking resources, specifying the Azure region for deployment, and defining the address space for the Virtual Network. These configurations are defined as input variables in the `variables.tf` file. The `main.tf` file then uses these variables to create the resource group and can be extended to include additional networking resources as required.
 ## Prerequisites
 Ensure you have Terraform installed on your system to build and run the Terraform configurations. Also, make sure you have the necessary permissions to create and modify files in your project directory.
 
