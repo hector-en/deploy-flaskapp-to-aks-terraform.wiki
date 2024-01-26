@@ -97,22 +97,22 @@ EOF
 To include this new functionality:
 
 1. Navigate to your project directory.
-2. Switch to the branch that contains these changes (`devops-03`).
+2. Switch to the branch that contains these changes (`devops`).
 3. Merge this branch into your main branch.
 4. Push the changes to your remote repository.
 
 ```bash
 cd your-project-directory
-git checkout devops-03
+git checkout devops
 git checkout main
-git merge devops-03
+git merge devops
 git push origin main
 ```
 ## Removing the Feature
 If you need to remove this feature in the future, you can delete the appended resources from the `main.tf` file in the `networking-module` directory. Alternatively, you can use either `git revert` or `git reset --hard` to revert the commit that introduced these changes.
 
 ```bash
-# revert all devops-03 changes
+# revert all devops changes
 cd your-project-directory
 git revert --no-commit commit_hash..HEAD
 git push origin main
