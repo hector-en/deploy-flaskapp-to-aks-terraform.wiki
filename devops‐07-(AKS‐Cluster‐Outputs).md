@@ -34,7 +34,7 @@ Here is the shell script code solution that was used to solve this task:
 # This script creates an outputs.tf file in the cluster module directory with the necessary output variables.
 
 # Navigate to the cluster module directory
-cd path/to/your/cluster-module-directory
+cd aks-cluster-module
 
 # Create the outputs.tf file
 cat << EOF > outputs.tf
