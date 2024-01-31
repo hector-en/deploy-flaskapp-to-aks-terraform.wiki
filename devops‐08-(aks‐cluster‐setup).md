@@ -43,6 +43,6 @@ Or, if you want to reset your current HEAD to the specified commit:
 cd your-project-directory
 git reset --hard commit_hash
 git push origin main --force
-```bash
+```
 
 Replace commit_hash with the hash of the commit that needs to be reverted or reset to.
