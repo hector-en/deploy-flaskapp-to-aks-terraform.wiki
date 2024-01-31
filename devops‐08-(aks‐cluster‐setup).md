@@ -1,19 +1,12 @@
-# DevOps-08: Define Main Project Configuration for AKS Cluster Provisioning in Terraform
+## DevOps-08: Define Main Project Configuration for AKS Cluster Provisioning in Terraform
 
-## Overview
 This documentation covers the successful completion of the task to define the main project configuration for provisioning an AKS cluster. This involves creating a `main.tf` configuration file in the main project directory (`aks-terraform`), defining the Azure provider block for authentication, creating input variables for `client_id` and `client_secret` in a `variables.tf` file, creating equivalent environment variables, initializing and applying the Terraform project configuration to create the AKS cluster, and testing its functionality.
 
-## Prerequisites
-Ensure you have Terraform installed on your system to build and run the Terraform configurations. Also, make sure you have the necessary permissions to create and modify files in your project directory.
+The solution includes two scripts:
 
-## Project Information
-The solution includes three scripts:
+1. `azure.sh`: This script contains functions for creating and deleting Azure resources. The `create_azure_resources` function checks if the AKS cluster and Key Vault exist, and creates them using the `create_keyvault_and_store_secrets` function if they don't. The `delete_azure_resources` function deletes the AKS cluster and Key Vault.
 
-1. `create_aks_cluster.sh`: This script creates necessary `variables.tf` and `main.tf` files in the main project directory: `aks-terraform`, defines input variables, creates equivalent environment variables, initializes and applies the Terraform project configuration to create the AKS cluster, and tests its functionality.
-
-2. `create_azure_resources.sh`: This script checks if the necessary Azure resources (resource group, service principal, and Key Vault) exist, and creates them if they don't. It then stores the `client_id` and `client_secret` of the service principal as secrets in the Key Vault.
-
-3. `cleanup_azure_resources.sh`: This script deletes the AKS cluster and Key Vault created by `create_azure_resources.sh` and `create_aks_cluster.sh`.
+2. `create_aks_cluster.sh`: This script sources functions from `azure.sh` to check if the AKS cluster and Key Vault exist, and creates them if they don't. It also asks the user if they're happy with the created modules and if the AKS cluster information is correct. If the user answers "rename", it deletes the AKS cluster and Key Vault and asks the user for their desired values.
 
 ## Including the New Functionality
 To include this new functionality:
@@ -32,7 +25,7 @@ git push origin main
 ```
 
 ## Removing the Feature
-If you need to remove this feature in the future, you can delete the `main.tf` and `variables.tf` files from the `aks-terraform` directory. Alternatively, you can use either `git revert` or `git reset --hard` to revert the commit that introduced these changes.
+If you need to remove this feature in the future, you can delete the main.tf and variables.tf files from the aks-terraform directory. Alternatively, you can use either git revert or git reset --hard to revert the commit that introduced these changes.
 
 
 ```bash
@@ -50,6 +43,6 @@ Or, if you want to reset your current HEAD to the specified commit:
 cd your-project-directory
 git reset --hard commit_hash
 git push origin main --force
-```
+```bash
 
 Replace commit_hash with the hash of the commit that needs to be reverted or reset to.
