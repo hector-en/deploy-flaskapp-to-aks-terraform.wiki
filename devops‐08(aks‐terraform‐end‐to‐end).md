@@ -23,11 +23,9 @@ he solution is composed of Terraform configurations and helper scripts that auto
 5. **Helper Scripts:**
    - Additional scripts like `functions.sh` and `terraform.sh` provide environment setup, tool installation checks, and Terraform state management.
 
-### Code Snippets with Comments:
+#### variables.tf - Input Variable Definitions
 
 ```hcl
-# variables.tf - Input Variable Definitions
-
 variable "client_id" {
   description = "The Azure Service Principal Client ID used for authentication"
 }
@@ -71,21 +69,33 @@ resource "azurerm_kubernetes_cluster" "aks" {
     client_secret = data.azurerm_key_vault_secret.client_secret.value
   }
 
-  # Additional configurations can be added here
+  # Additional configurations can be added here i.e. variables for error handling 
   
-  # Error handling using provisioner to log any issues during creation
+  # Error handling using provisioner to log any issues during creation (not implemeted, only as an example)
   provisioner "local-exec" {
     command = "echo 'An error occurred while creating the AKS cluster.'"
     when    = "create_error"
   }
 }
-
-# Output variables to retrieve after AKS cluster creation
-output "cluster_id" {
-  value = azurerm_kubernetes_cluster.aks.id # Outputs the unique identifier of the AKS cluster
-}
 ```
+#### output.tf - Defining Output Variables for an AKS Cluster
+```hcl
+# Output variable for the AKS cluster name
+# This can be used to display the cluster name after Terraform finishes applying changes.
+output "aks_cluster_name" {
+  description = "The name of the AKS cluster."
+  # The value attribute specifies that the output should take the name of the AKS cluster resource.
+  value       = azurerm_kubernetes_cluster.aks.name
+}
 
+# Output variable for the AKS cluster ID
+# This unique identifier can be useful for integrating with other services or scripts.
+output "aks_cluster_id" {
+  description = "The unique identifier for the AKS cluster."
+  value       = azurerm_kubernetes_cluster.aks.id
+}
+# ... additional output variables ...
+```
 #### azure.sh - Azure CLI Operations with Error Handling
 ```hcl
 # Function to create a resource group if it doesn't exist
@@ -126,7 +136,7 @@ verify_cluster "myAKSCluster"
 # ... additional script logic ...
 ```
 
-Including the Feature:
+## Including the Feature:
 
 
 To include this feature in the devops repository, follow these steps:
