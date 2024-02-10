@@ -21,7 +21,7 @@ he solution is composed of Terraform configurations and helper scripts that auto
    - Serves as the main script to orchestrate the deployment, calling upon other scripts and Terraform commands.
 
 5. **Helper Scripts:**
-   - Additional scripts like `functions.sh` and `terraform.sh` provide environment setup, tool installation checks, and Terraform state management.
+   - The additional script `terraform.sh` provides environment setup, tool installation checks, and Terraform state management.
 
 #### variables.tf - Input Variable Definitions
 
