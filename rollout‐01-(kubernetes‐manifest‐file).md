@@ -87,4 +87,4 @@ By following these steps and utilizing the provided scripts, you can effectively
 Always ensure to back up any essential data and confirm that all resources are no longer needed before proceeding with the cluster removal process.
 
 ### Next Steps:
-As we progress, we aim to fully automate the AKS cluster lifecycle, enhance security measures, and refine our CI/CD pipeline for increased deployment efficiency. This wiki serves as the foundational documentation for these ongoing improvements. We will continue to document each development phase, ensuring transparency and clarity in our DevOps practices.
+As we progress, we aim to fully automate the AKS cluster lifecycle, enhance security measures, and refine our CI/CD pipeline for increased deployment efficiency. This wiki serves as the foundational documentation for these ongoing rollout improvements. We will continue to document each development phase, ensuring transparency and clarity in our DevOps practices.
