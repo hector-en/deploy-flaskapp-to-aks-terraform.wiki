@@ -681,10 +681,10 @@ chmod +x "$PROJECT_ROOT/deploy.sh"
 ```
 this snippet from `create-deployment-files.sh`, the generated `deploy.sh` script includes a loop that iterates over the `PROJECT_ENVIRONMENTS` array. For each environment, it applies the Ingress configuration located in the `kubernetes/ingress` directory using `kubectl apply`. This ensures that the Ingress controllers are set up correctly for each environment, allowing for secure and scalable internal application distribution.
 Given this configuration, if you have DNS set up to resolve *.internal domains within your network or publicly (if it's meant to be accessible from the internet), you would access the application using a domain like the following:
-> - For the development environment: http://my-app-dev.internal/
-> - For the staging environment: http://my-app-staging.internal/
-> - For the production environment: http://my-app-prod.internal/
->> Note: Please ensure that the domain names used in the Ingress configuration match the DNS records you have configured, and that any necessary certificates are in place for HTTPS if required.
+- For the development environment: `http://my-app-dev.internal/`
+- For the staging environment: `http://my-app-staging.internal/`
+- For the production environment: `http://my-app-prod.internal/`
+> Note: Please ensure that the domain names used in the Ingress configuration match the DNS records you have configured, and that any necessary certificates are in place for HTTPS if required.
 
 ## Conclusion and Next Steps
 Our journey through refining namespace management and deployment strategies showcases our dedication to achieving operational excellence within our DevOps practices. The steps we've taken to automate the creation of Kubernetes namespaces, integrate RBAC for secure access, and establish resource quotas underscore our commitment to a robust and scalable infrastructure.
