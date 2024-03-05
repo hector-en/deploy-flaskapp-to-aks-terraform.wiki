@@ -343,7 +343,6 @@ By using this approach, you can maintain a single set of base Kubernetes manifes
 
 The `create-k8s-files.sh` script thus plays a critical role in managing Kubernetes resources effectively and is a key part of the infrastructure-as-code practices adopted in the project.
 
-### Overlays Integration
 To implement the customizations for each environment using Kustomize, the `create-k8s-files.sh` script creates a set of overlay directories and files that define the specific adjustments needed for the resources in those environments. Here's an expanded explanation with code snippets:
 ```bash
 # create-k8s-files.sh
@@ -399,7 +398,47 @@ for env in "${PROJECT_ENVIRONMENTS[@]}"; do
   create_overlay "$env"
 done
 ```
+In the snippet, `create_base` sets up common resources, while `create_overlay` crafts environment-specific patches and `kustomization.yaml` files. These patches adjust settings like replica count and resource limits. The `kustomization.yaml` merges these patches with base resources when `kubectl apply -k` is executed, creating tailored configurations for each environment. This method ensures a clear distinction between shared and unique deployment aspects, simplifying management and environment-specific setup.
 
+The relevant part from the create-deployment-files.sh script that pertains to the Kubernetes rollout and the creation of rollout.sh where `kubectl apply -k` is implemented looks like this:
+```bash
+# create-deployment-files.sh
+# Define the heredoc content for rollout.sh as a string
+read -r -d '' rollout_content <<EOF || true
+# rollout.sh
+# Script for rolling out Kubernetes resources across environments
+
+# Define ANSI color codes for colored output
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+# ... additional setup ...
+
+# Apply the Kubernetes configurations using Kustomize or Helm
+if [ -d "\$PROJECT_ROOT/kubernetes/overlays/\$ENVIRONMENT" ]; then
+  # Using Kustomize
+  kubectl apply -k "\$PROJECT_ROOT/kubernetes/overlays/\$ENVIRONMENT"
+elif [ -f "\$PROJECT_ROOT/kubernetes/helm/values-\${ENVIRONMENT}.yaml" ]; then
+  # Using Helm
+  helm upgrade --install my-release my-chart/ -f "\$PROJECT_ROOT/kubernetes/helm/values-\${ENVIRONMENT}.yaml"
+else
+  echo "No Kubernetes configuration found for environment: \$ENVIRONMENT."
+  exit 1
+fi
+
+# ... additional deployment logic ...
+
+EOF
+
+# Create the rollout.sh file with the provided content
+create_config_file "$PROJECT_ROOT" "rollout.sh" "$rollout_content" || { echo "Failed to create $PROJECT_ROOT/rollout.sh"; exit 1; }
+
+# Make rollout.sh executable
+chmod +x "$PROJECT_ROOT/rollout.sh"
+```
+This `rollout.sh` script snippet, defined in `create-deployment-files.sh`, uses `heredoc` to set up Kubernetes deployment via Kustomize or Helm. It checks for environment-specific configurations, applies them, and prepares the script for execution.
 
 ## RBAC Configuration for Secure Access
 Role-Based Access Control (RBAC) has been configured to manage user permissions effectively within each namespace, enhancing security and access management.
