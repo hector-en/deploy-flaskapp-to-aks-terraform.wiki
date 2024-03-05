@@ -605,19 +605,102 @@ for env in "${PROJECT_ENVIRONMENTS[@]}"; do
   create_resource_quota "$env"
 done
 ```
- the generated deploy.sh script includes a loop that iterates over the PROJECT_ENVIRONMENTS array. For each environment, it applies the ResourceQuota configuration located in the kubernetes/quotas directory. This ensures that the resource limits are enforced in the cluster before any other resources are deployed.
+The generated deploy.sh script includes a loop that iterates over the PROJECT_ENVIRONMENTS array. For each environment, it applies the ResourceQuota configuration located in the kubernetes/quotas directory. This ensures that the resource limits are enforced in the cluster before any other resources are deployed.
 
 
 ## Internal Application Distribution Strategy
 As an alternative to port forwarding, we suggest using Kubernetes Ingress controllers for secure internal application distribution. This strategy allows for scalable access management and can be integrated into the deployment process.
+The internal application distribution strategy focuses on using Kubernetes Ingress controllers as a scalable and secure alternative to port forwarding. This approach facilitates controlled access to applications within the cluster, allowing for better management of traffic flow and security policies.
+Here's how the Ingress resource might be integrated into the `create-k8s-files.sh` script:
+# Function to create Ingress configuration for each environment
+create_ingress() {
+  local env=$1
+  local ingress_dir="$KUBERNETES_MANIFESTS_DIR/ingress/$env"
 
+  # Ensure the directory exists
+  mkdir -p "$ingress_dir"
 
+  # Generate Ingress YAML file using heredoc
+  cat <<EOF > "$ingress_dir/${env}-ingress.yaml"
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ${env}-ingress
+  namespace: ${env}
+spec:
+  rules:
+  - host: my-app-${env}.internal
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: my-app-service
+            port:
+              number: 80
+EOF
+
+  # Apply the Ingress configuration using kubectl
+  kubectl apply -f "$ingress_dir/${env}-ingress.yaml"
+}
+
+# Iterate over each environment to create its Ingress configuration
+for env in "${PROJECT_ENVIRONMENTS[@]}"; do
+  create_ingress "$env"
+done
+```
+In this code snippet, the `create_ingress` function generates an Ingress manifest for each specified environment. It sets up routing rules that define how external traffic should reach the services within the cluster, using domain names and paths specific to each environment.By automating the creation and application of Ingress configurations, the `create-k8s-files.sh` script ensures that each environment within the Kubernetes cluster has a secure and scalable way to distribute applications internally.
+
+To apply the Kubernetes Ingress configurations as part of the deployment process, you would include a section in the `create-deployment-files.sh`:
+```bash
+# create-deployment-files.sh
+# Part of the script that applies Ingress configurations for internal application distribution
+
+# Define the heredoc content for deploy.sh as a string
+read -r -d '' deploy_content <<EOF || true
+# deploy.sh
+# Script for deploying Kubernetes resources including Ingress for internal application distribution
+
+# ... previous setup ...
+
+# Apply Ingress configurations for the specified environment
+for env in \${PROJECT_ENVIRONMENTS[@]}; do
+  kubectl apply -f "\$PROJECT_ROOT/kubernetes/ingress/\${env}/\${env}-ingress.yaml"
+done
+
+# ... rest of the deployment logic ...
+
+EOF
+
+# Create the deploy.sh file with the provided content
+create_config_file "$PROJECT_ROOT" "deploy.sh" "$deploy_content" || { echo "Failed to create $PROJECT_ROOT/deploy.sh"; exit 1; }
+
+# Make deploy.sh executable
+chmod +x "$PROJECT_ROOT/deploy.sh"
+```
+this snippet from `create-deployment-files.sh`, the generated `deploy.sh` script includes a loop that iterates over the `PROJECT_ENVIRONMENTS` array. For each environment, it applies the Ingress configuration located in the `kubernetes/ingress` directory using `kubectl apply`. This ensures that the Ingress controllers are set up correctly for each environment, allowing for secure and scalable internal application distribution.
+Given this configuration, if you have DNS set up to resolve *.internal domains within your network or publicly (if it's meant to be accessible from the internet), you would access the application using a domain like the following:
+> - For the development environment: http://my-app-dev.internal/
+> - For the staging environment: http://my-app-staging.internal/
+> - For the production environment: http://my-app-prod.internal/
+>> Note: Please ensure that the domain names used in the Ingress configuration match the DNS records you have configured, and that any necessary certificates are in place for HTTPS if required.
 
 ## Conclusion and Next Steps
-Our enhancements in namespace management and deployment strategies reflect our commitment to operational excellence in DevOps. Moving forward, we aim to further automate the AKS cluster lifecycle, enhance security measures, and refine our CI/CD pipeline for increased efficiency and reliability.
+Our journey through refining namespace management and deployment strategies showcases our dedication to achieving operational excellence within our DevOps practices. The steps we've taken to automate the creation of Kubernetes namespaces, integrate RBAC for secure access, and establish resource quotas underscore our commitment to a robust and scalable infrastructure.
+
+As we look ahead, our focus will be on further automating the AKS cluster lifecycle. This includes streamlining the provisioning and de-provisioning processes, ensuring that our clusters are as dynamic and responsive as the applications they host. We plan to bolster our security measures, continuously reviewing and enhancing our policies and controls to protect our resources and data effectively.
+
+In parallel, we will refine our CI/CD pipeline, aiming for increased efficiency and reliability. By improving our automation, we can facilitate faster deployments, more consistent builds, and a smoother development experience. Our goal is to create a CI/CD pipeline that not only deploys quickly but also integrates seamlessly with our testing and quality assurance processes.
+The next steps in our DevOps evolution will involve:
 
 
+1. **CI/CD Pipeline Optimization**: Leveraging advanced CI/CD techniques and tools to reduce deployment times, improve build consistency, and enhance overall pipeline resilience.
 
-By documenting each development phase, we maintain transparency and clarity in our DevOps practices, empowering our team members to contribute effectively to our project goals.
+2. **Cluster Lifecycle Automation**: Implementing tools and scripts that manage the full lifecycle of our AKS clusters with minimal manual intervention.
 
-This Markdown file is structured to serve as a GitHub wiki page, detailing the improvements and methodologies used in managing Kubernetes namespaces and deployments within your AKS infrastructure.
+3. **Security Enhancements**: Adopting the latest best practices in cloud security to safeguard our infrastructure and applications against emerging threats.
+
+By documenting each phase of our development and sharing our progress, we foster transparency and collaboration among our team members. We empower them to contribute effectively to our project goals, ensuring that everyone is aligned and moving forward together.
+
+Our commitment to continuous improvement drives us to explore new technologies and methodologies. We remain agile and adaptable, ready to embrace the challenges and opportunities that come with managing a modern cloud-native infrastructure.
