@@ -442,7 +442,147 @@ This `rollout.sh` script snippet, defined in `create-deployment-files.sh`, uses 
 
 ## RBAC Configuration for Secure Access
 Role-Based Access Control (RBAC) has been configured to manage user permissions effectively within each namespace, enhancing security and access management.
+The `create-k8s-files.sh` script plays a crucial role in setting up Role-Based Access Control (RBAC) within each Kubernetes namespace. This configuration is key to managing user permissions and enhancing security across different environments.
 
+Here's how the RBAC setup is integrated into the `create-k8s-files.sh` script:
+```bash
+# Function to create RBAC configuration for each environment
+create_rbac() {
+  local env=$1
+  local rbac_dir="$KUBERNETES_MANIFESTS_DIR/rbac/$env"
+
+  # Create RBAC manifests for roles and role bindings
+  cat <<EOF > "$rbac_dir/${env}-role.yaml"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: ${env}
+  name: ${env}-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services"]
+  verbs: ["get", "list", "watch"]
+EOF
+
+  cat <<EOF > "$rbac_dir/${env}-rolebinding.yaml"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: ${env}
+  name: ${env}-rolebinding
+subjects:
+- kind: User
+  name: ${env}-user
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: ${env}-role
+  apiGroup: rbac.authorization.k8s.io
+EOF
+
+  # Apply the RBAC configuration using kubectl
+  kubectl apply -f "$rbac_dir/${env}-role.yaml"
+  kubectl apply -f "$rbac_dir/${env}-rolebinding.yaml"
+}
+
+# Iterate over each environment to create its RBAC configuration
+for env in "${PROJECT_ENVIRONMENTS[@]}"; do
+  create_rbac "$env"
+done
+```
+In this code snippet, the `create_rbac` function generates RBAC roles and role bindings for each specified environment. It defines what operations are permitted on resources like pods and services within each namespace. After creating these RBAC manifest files, the function applies them to the cluster using `kubectl apply`, ensuring that access control rules are enforced as defined.
+By automating the creation and application of RBAC configurations, the `create-k8s-files.sh` script ensures that each environment has the necessary access controls in place, contributing to a secure and well-managed Kubernetes deployment process.
+In the `create-k8s-files.sh` script, RBAC configurations generation  looks like this:
+```bash
+# create-k8s-files.sh
+# Function to generate RBAC configuration files for each environment
+generate_rbac_configs() {
+  local envs=("dev" "staging" "prod")
+  for env in "${envs[@]}"; do
+    local rbac_dir="$KUBERNETES_MANIFESTS_DIR/rbac/$env"
+
+    # Ensure the directory exists
+    mkdir -p "$rbac_dir"
+
+    # Generate Role and RoleBinding YAML files using heredoc
+    cat <<EOF > "$rbac_dir/${env}-role.yaml"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: ${env}
+  name: ${env}-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services"]
+  verbs: ["get", "list", "watch"]
+EOF
+
+    cat <<EOF > "$rbac_dir/${env}-rolebinding.yaml"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: ${env}
+  name: ${env}-rolebinding
+subjects:
+- kind: User
+  name: ${env}-user
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: ${env}-role
+  apiGroup: rbac.authorization.k8s.io
+EOF
+  done
+}
+
+# Call the function to generate RBAC configs
+generate_rbac_configs
+```
+ The `generate_rbac_configs` function iterates over a list of environments, creating a directory for each within the `rbac` folder of the Kubernetes manifests directory. It then uses heredoc syntax to write out the Role and RoleBinding definitions for each environment to their respective YAML files.
+After generating these files, additional logic to apply these configurations to the Kubernetes cluster In the `create-deployment-files.sh` script
+
+```bash
+# create-deployment-files.sh
+# Define the heredoc content for deploy.sh as a string
+read -r -d '' deploy_content <<EOF || true
+# deploy.sh
+# Script for deploying Kubernetes resources including RBAC configurations
+
+# Define ANSI color codes for colored output
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+# Check if PROJECT_ROOT is set. If not, set it using the Git repository root.
+if [ -z "\$PROJECT_ROOT" ]; then
+  export PROJECT_ROOT=\$(git rev-parse --show-toplevel)
+fi
+echo "PROJECT_ROOT: \$PROJECT_ROOT."
+
+# Source cluster configuration scripts.
+source "\$PROJECT_ROOT/framework/cluster-management/cluster-config.sh" || {
+  echo -e "\${RED}Failed to source cluster-config.sh\${NC}"
+  exit 1
+}
+
+# Apply RBAC configurations for the specified environment
+for env in \${PROJECT_ENVIRONMENTS[@]}; do
+  kubectl apply -f "\$PROJECT_ROOT/kubernetes/rbac/\${env}/\${env}-role.yaml"
+  kubectl apply -f "\$PROJECT_ROOT/kubernetes/rbac/\${env}/\${env}-rolebinding.yaml"
+done
+
+# ... rest of the deployment logic ...
+
+EOF
+
+# Create the deploy.sh file with the provided content
+create_config_file "$PROJECT_ROOT" "deploy.sh" "$deploy_content" || { echo "Failed to create $PROJECT_ROOT/deploy.sh"; exit 1; }
+
+# Make deploy.sh executable
+chmod +x "$PROJECT_ROOT/deploy.sh"
+```
+this snippet, the generated `deploy.sh` script includes a loop that iterates over the `PROJECT_ENVIRONMENTS` array. For each environment, it applies the RBAC role and rolebinding YAML files located in the `kubernetes/rbac` directory. This ensures that the correct access controls are established for each environment before any other resources are deployed. The !kubectl apply -f! command is used to apply the RBAC configurations, and the script assumes that the necessary RBAC YAML files have been generated and are present in the specified directory structure. This integration into the `deploy.sh` script automates the application of RBAC settings as part of the overall deployment process.
 
 ## Implementing Resource Quotas
 Resource quotas have been established to manage the allocation and consumption of cluster resources, preventing any one environment from monopolizing cluster capacity.
