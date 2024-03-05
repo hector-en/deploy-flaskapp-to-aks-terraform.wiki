@@ -123,7 +123,6 @@ rules:
 - apiGroups: [""]
   resources: ["pods"]
   verbs: ["get", "watch", "list"]
-
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -208,17 +207,202 @@ This bash code is part of `create-deployment-files.sh`. The script includes a fu
 
 ## Kubectl Context and Namespace Alignment
 While the scripts do not explicitly set kubectl contexts, they assume that the correct context is already configured for each environment. This alignment is crucial for ensuring that resources are deployed to the intended namespaces.
+To illustrate the approach taken for setting Kubernetes contexts, we can refer to the specific files used to implement this within the CI/CD pipeline and local development setup. For the `CI/CD` pipeline, context setting is typically configured in a YAML file that defines the pipeline stages and jobs. An appropriate name for such a file could be `ci-cd-pipeline.yml`. Within this file, you would define the steps necessary to set the Kubernetes context before deploying resources
+
+Here's an example of how this might look in a `ci-cd-pipeline.yml` file:
+```yaml
+# ci-cd-pipeline.yml
+stages:
+  - deploy
+
+deploy_to_dev:
+  stage: deploy
+  script:
+    - kubectl config set-context dev-context --cluster=dev-cluster --namespace=dev --user=dev-user
+    - kubectl config use-context dev-context
+    - ./deploy.sh dev
+```
+In this `CI/CD` configuration, the deploy_to_dev job sets the Kubernetes context to dev-context for the development environment and then uses that context to run the deployment script.
+For local development, context setting is often handled by individual developers. However, if there's a need to standardize this process or provide a helper script, it could be included in a file like `set-kube-context.sh` within the project repository.
+
+An example of a `set-kube-context.sh` script might be:
+```bash
+# set-kube-context.sh
+# Set the Kubernetes context to the specified namespace in the specified cluster
+kubectl config set-context dev-context --cluster=dev-cluster --namespace=dev --user=dev-user
+kubectl config use-context dev-context
+echo "Switched to dev-context"
+```
+In our codebase the `create_deployment_files.sh` script, is used to generate deployment scripts such as `deploy.sh`, which orchestrate the provisioning of infrastructure using Terraform and the deployment of applications onto Kubernetes. It may also call other scripts like `set-kube-context.sh` to ensure that the Kubernetes context is correctly set before proceeding with the deployment.
+```bash
+# set-kube-context.sh
+# Sets the Kubernetes context for the specified environment
+
+# Usage: ./set-kube-context.sh <environment>
+ENVIRONMENT=$1
+
+# Check if the environment parameter is provided
+if [ -z "$ENVIRONMENT" ]; then
+  echo "Error: No environment specified."
+  echo "Usage: $0 <environment>"
+  exit 1
+fi
+
+# Set the Kubernetes context based on the environment
+kubectl config set-context "${ENVIRONMENT}-context" --cluster="${ENVIRONMENT}-cluster" --namespace="${ENVIRONMENT}" --user="${ENVIRONMENT}-user"
+kubectl config use-context "${ENVIRONMENT}-context"
+echo "Switched to ${ENVIRONMENT}-context"
+```
+Here's a snippet from `create_deployment_files.sh` that demonstrates how it might generate a `deploy.sh` script:
+```bash
+# create-deployment-files.sh
+# Generates deployment scripts for Kubernetes resource application
+
+# Define the heredoc content for deploy.sh as a string
+read -r -d '' deploy_content <<EOF || true
+# deploy.sh
+# Deploys Kubernetes resources using Kustomize or Helm based on the environment
+
+# Source the script to set the Kubernetes context
+source "\$PROJECT_ROOT/set-kube-context.sh" "\$ENVIRONMENT"
+
+# Rest of the deployment logic...
+EOF
+
+# Create the deploy.sh file with the provided content
+create_config_file "$PROJECT_ROOT" "deploy.sh" "$deploy_content" || { echo "Failed to create $PROJECT_ROOT/deploy.sh"; exit 1; }
+
+# Make deploy.sh executable
+chmod +x "$PROJECT_ROOT/deploy.sh"
+```
+For local development, context setting is often handled by individual developers. However, if there's a need to standardize this process or provide a helper script, it could be included in a file like set-kube-context.sh within the project repository.
+
+For the CI/CD pipeline, context setting is typically configured in a YAML file that defines the pipeline stages and jobs. An appropriate name for such a file could be ci-cd-pipeline.yml. Within this file, you would define the steps necessary to set the Kubernetes context before deploying resources.
+
+
+
+Here's an example of how this might look in a ci-cd-pipeline.yml file:
 
 
 
 ## Manifest and Overlay Integration
-The integration of manifests and overlays has been refined to allow for precise control over resource definitions across different environments, facilitated by the updates in create-k8s-files.sh.
+The integration of manifests and overlays has been refined to allow for precise control over resource definitions across different environments, facilitated by the updates in `create-k8s-files.sh`.
+The `create-k8s-files.sh` script is instrumental in the process of manifest and overlay integration, which allows for precise control over resource definitions across different environments. This script generates the base Kubernetes manifests and then applies overlays to customize these resources for each environment, such as development, staging, and production.
+Here's how the `create-k8s-files.sh` script contributes to the Manifest and Overlay Integration:
+```bash
+# create-k8s-files.sh Snippet
+# create-k8s-files.sh
+# Function to create base Kubernetes manifests and kustomization file for each environment
+create_base() {
+  local base_dir=$1  # Pass the base directory as an argument.
 
+  # Create the base kustomization.yaml file that references common resources.
+  cat <<EOF > "$base_dir/kustomization.yaml"
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- deployment.yaml
+- service.yaml
+EOF
+
+  # ... additional logic for creating base deployment and service ...
+}
+
+# Function to create an overlay for a given environment.
+create_overlay() {
+  local env=$1
+  local overlay_dir="$KUBERNETES_MANIFESTS_DIR/overlays/$env"
+
+  # Create the overlay directory for the environment.
+  mkdir -p "$overlay_dir" || { echo "Failed to create $overlay_dir"; exit 1; }
+
+  # Create the overlay kustomization.yaml file for the environment specifying patches.
+  cat <<EOF > "$overlay_dir/kustomization.yaml"
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: $env
+resources:
+- ../../base
+patchesStrategicMerge:
+- deployment-patch.yaml
+- service-patch.yaml
+EOF
+
+  # ... additional logic for creating patches ...
+}
+
+# Call the functions to create base and overlays for each environment
+create_base "$KUBERNETES_MANIFESTS_DIR/base"
+for env in "${PROJECT_ENVIRONMENTS[@]}"; do
+  create_overlay "$env"
+done
+```
+In this snippet, `create_base` function creates a `kustomization.yaml` file that includes references to common resources like deployments and services. The `create_overlay` function then generates an environment-specific `kustomization.yaml` file within the overlays directory, which includes strategic merge patches to customize the base configuration for that environment.
+
+By using this approach, you can maintain a single set of base Kubernetes manifests while allowing for variations in each specific environment through patches and customizations defined in the overlays. This method ensures consistency where needed but also provides the flexibility to adjust configurations based on the requirements of each environment.
+
+The `create-k8s-files.sh` script thus plays a critical role in managing Kubernetes resources effectively and is a key part of the infrastructure-as-code practices adopted in the project.
+
+### Overlays Integration
+To implement the customizations for each environment using Kustomize, the `create-k8s-files.sh` script creates a set of overlay directories and files that define the specific adjustments needed for the resources in those environments. Here's an expanded explanation with code snippets:
+```bash
+# create-k8s-files.sh
+# Function to create base Kubernetes manifests and kustomization file.
+create_base() {
+  local base_dir=$1
+
+  # Create base deployment.yaml and service.yaml files.
+  # ...
+
+  # Create the base kustomization.yaml file that references common resources.
+  cat <<EOF > "$base_dir/kustomization.yaml"
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- deployment.yaml
+- service.yaml
+EOF
+}
+
+# Function to create overlays for each environment with customization.
+create_overlay() {
+  local env=$1
+  local overlay_dir="$KUBERNETES_MANIFESTS_DIR/overlays/$env"
+
+  # Create the overlay directory for the environment.
+  mkdir -p "$overlay_dir"
+
+  # Create environment-specific patch files for deployments and services.
+  # For example, you might adjust the number of replicas in a deployment
+  # or change the service type from ClusterIP to LoadBalancer.
+  # ...
+
+  # Create the overlay kustomization.yaml file specifying patches.
+  cat <<EOF > "$overlay_dir/kustomization.yaml"
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: $env
+resources:
+- ../../base
+patchesStrategicMerge:
+- deployment-patch.yaml
+- service-patch.yaml
+EOF
+
+  # Apply the overlay to customize the base configuration for the environment.
+  kubectl apply -k "$overlay_dir/"
+}
+
+# Call the functions to create base and overlays for each environment.
+create_base "$KUBERNETES_MANIFESTS_DIR/base"
+for env in "${PROJECT_ENVIRONMENTS[@]}"; do
+  create_overlay "$env"
+done
+```
 
 
 ## RBAC Configuration for Secure Access
 Role-Based Access Control (RBAC) has been configured to manage user permissions effectively within each namespace, enhancing security and access management.
-
 
 
 ## Implementing Resource Quotas
