@@ -59,9 +59,52 @@ EOF
   # ... additional logic for creating overlays ...
 }
 ```
-This snippet from create-k8s-files.sh demonstrates how the script creates a Kubernetes namespace manifest for each specified environment by using a heredoc block to write the YAML content to a file.
+This snippet from `create-k8s-files.sh` demonstrates how the script creates a Kubernetes namespace manifest for each specified environment by using a heredoc block to write the YAML content to a file.
 
-And another example of the RBAC Configuration for the 'dev' Namespace could be:
+To illustrate how Role-Based Access Control (RBAC) is applied within a specific Kubernetes namespace, consider the following example. 
+```bash
+# Part of a deployment script that configures RBAC for a given environment
+create_rbac_config() {
+  local env=$1
+  local rbac_dir="$KUBERNETES_MANIFESTS_DIR/rbac"
+
+  # Use heredoc to define the content of the RBAC configuration for the environment
+  cat <<EOF > "$rbac_dir/${env}-rbac-config.yaml"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: ${env}
+  name: ${env}-role
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "watch", "list"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ${env}-role-binding
+  namespace: ${env}
+subjects:
+- kind: User
+  name: "${env}-user"
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: ${env}-role
+  apiGroup: rbac.authorization.k8s.io
+EOF
+
+  # Apply the RBAC configuration
+  kubectl apply -f "$rbac_dir/${env}-rbac-config.yaml"
+}
+
+# Call the function with the specific environment
+create_rbac_config "dev"
+```
+
+This configuration establishes a role with permissions tailored to pod management and associates that role with a designated user in the 'dev' namespace. The heredoc syntax is utilized to define the RBAC settings directly within the deployment script resulting in the following code:
 
 ```markdown
 ## RBAC Configuration for Secure Access
