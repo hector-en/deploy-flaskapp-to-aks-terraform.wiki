@@ -97,9 +97,6 @@ roleRef:
   name: ${env}-role
   apiGroup: rbac.authorization.k8s.io
 EOF
-
-  # Apply the RBAC configuration
-  kubectl apply -f "$rbac_dir/${env}-rbac-config.yaml"
 }
 
 # Call the function with the specific environment
@@ -482,10 +479,6 @@ roleRef:
   name: ${env}-role
   apiGroup: rbac.authorization.k8s.io
 EOF
-
-  # Apply the RBAC configuration using kubectl
-  kubectl apply -f "$rbac_dir/${env}-role.yaml"
-  kubectl apply -f "$rbac_dir/${env}-rolebinding.yaml"
 }
 
 # Iterate over each environment to create its RBAC configuration
@@ -574,41 +567,6 @@ EOF
   kubectl apply -f "$quota_dir/${env}-resource-quota.yaml"
 }
 ```
-To implement the `kubectl apply` command for ResourceQuotas within the `create-deployment-files.sh` script, you would include steps to apply these quotas as part of the deployment process:
-```bash
-# create-deployment-files.sh
-# Part of the script that applies ResourceQuota configurations
-
-# Define the heredoc content for deploy.sh as a string
-read -r -d '' deploy_content <<EOF || true
-# deploy.sh
-# Script for deploying Kubernetes resources including ResourceQuotas
-
-# ... previous setup ...
-
-# Apply ResourceQuota configurations for the specified environment
-for env in \${PROJECT_ENVIRONMENTS[@]}; do
-  kubectl apply -f "\$PROJECT_ROOT/kubernetes/quotas/\${env}/\${env}-resource-quota.yaml"
-done
-
-# ... rest of the deployment logic ...
-
-EOF
-
-# Create the deploy.sh file with the provided content
-create_config_file "$PROJECT_ROOT" "deploy.sh" "$deploy_content" || { echo "Failed to create $PROJECT_ROOT/deploy.sh"; exit 1; }
-
-# Make deploy.sh executable
-chmod +x "$PROJECT_ROOT/deploy.sh"
-
-```
-# Iterate over each environment to create its ResourceQuota configuration
-for env in "${PROJECT_ENVIRONMENTS[@]}"; do
-  create_resource_quota "$env"
-done
-```
-The generated deploy.sh script includes a loop that iterates over the PROJECT_ENVIRONMENTS array. For each environment, it applies the ResourceQuota configuration located in the kubernetes/quotas directory. This ensures that the resource limits are enforced in the cluster before any other resources are deployed.
-
 
 ## Internal Application Distribution Strategy
 As an alternative to port forwarding, we suggest using Kubernetes Ingress controllers for secure internal application distribution. This strategy allows for scalable access management and can be integrated into the deployment process.
@@ -642,9 +600,6 @@ spec:
             port:
               number: 80
 EOF
-
-  # Apply the Ingress configuration using kubectl
-  kubectl apply -f "$ingress_dir/${env}-ingress.yaml"
 }
 
 # Iterate over each environment to create its Ingress configuration
