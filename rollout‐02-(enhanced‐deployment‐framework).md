@@ -494,6 +494,51 @@ for env in "${PROJECT_ENVIRONMENTS[@]}"; do
 done
 ```
 In this code snippet, the `create_rbac` function generates RBAC roles and role bindings for each specified environment. It defines what operations are permitted on resources like pods and services within each namespace. After creating these RBAC manifest files, the function applies them to the cluster using `kubectl apply`, ensuring that access control rules are enforced as defined.
+By automating the creation and application of RBAC configurations, the `create-k8s-files.sh` script ensures that each environment has the necessary access controls in place, contributing to a secure and well-managed Kubernetes deployment process.
+In the `create-k8s-files.sh` script, RBAC configurations generation  looks like this:
+
+```bash
+# create-deployment-files.sh
+# Define the heredoc content for deploy.sh as a string
+read -r -d '' deploy_content <<EOF || true
+# deploy.sh
+# Script for deploying Kubernetes resources including RBAC configurations
+
+# Define ANSI color codes for colored output
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+# Check if PROJECT_ROOT is set. If not, set it using the Git repository root.
+if [ -z "\$PROJECT_ROOT" ]; then
+  export PROJECT_ROOT=\$(git rev-parse --show-toplevel)
+fi
+echo "PROJECT_ROOT: \$PROJECT_ROOT."
+
+# Source cluster configuration scripts.
+source "\$PROJECT_ROOT/framework/cluster-management/cluster-config.sh" || {
+  echo -e "\${RED}Failed to source cluster-config.sh\${NC}"
+  exit 1
+}
+
+# Apply RBAC configurations for the specified environment
+for env in \${PROJECT_ENVIRONMENTS[@]}; do
+  kubectl apply -f "\$PROJECT_ROOT/kubernetes/rbac/\${env}/\${env}-role.yaml"
+  kubectl apply -f "\$PROJECT_ROOT/kubernetes/rbac/\${env}/\${env}-rolebinding.yaml"
+done
+
+# ... rest of the deployment logic ...
+
+EOF
+
+# Create the deploy.sh file with the provided content
+create_config_file "$PROJECT_ROOT" "deploy.sh" "$deploy_content" || { echo "Failed to create $PROJECT_ROOT/deploy.sh"; exit 1; }
+
+# Make deploy.sh executable
+chmod +x "$PROJECT_ROOT/deploy.sh"
+```
+this snippet, the generated `deploy.sh` script includes a loop that iterates over the `PROJECT_ENVIRONMENTS` array. For each environment, it applies the RBAC role and rolebinding YAML files located in the `kubernetes/rbac` directory. This ensures that the correct access controls are established for each environment before any other resources are deployed. The !kubectl apply -f! command is used to apply the RBAC configurations, and the script assumes that the necessary RBAC YAML files have been generated and are present in the specified directory structure. This integration into the `deploy.sh` script automates the application of RBAC settings as part of the overall deployment process.
 
 ## Implementing Resource Quotas
 Resource quotas have been established to manage the allocation and consumption of cluster resources, preventing any one environment from monopolizing cluster capacity.
