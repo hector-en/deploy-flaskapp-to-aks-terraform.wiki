@@ -572,6 +572,8 @@ EOF
 As an alternative to port forwarding, we suggest using Kubernetes Ingress controllers for secure internal application distribution. This strategy allows for scalable access management and can be integrated into the deployment process.
 The internal application distribution strategy focuses on using Kubernetes Ingress controllers as a scalable and secure alternative to port forwarding. This approach facilitates controlled access to applications within the cluster, allowing for better management of traffic flow and security policies.
 Here's how the Ingress resource might be integrated into the `create-k8s-files.sh` script:
+
+```bash
 # Function to create Ingress configuration for each environment
 create_ingress() {
   local env=$1
